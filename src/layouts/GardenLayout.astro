@@ -3,14 +3,15 @@ import '../styles/garden.css';
 import { notePath, orderedNotes, sitePath, type GardenSection } from '../lib/garden';
 
 interface Props {
-  section: GardenSection;
+  section: GardenSection | 'capture';
   id?: string;
   title: string;
   description: string;
 }
 
 const { section, id, title, description } = Astro.props;
-const notes = await orderedNotes(section);
+const isCapture = section === 'capture';
+const notes = isCapture ? [] : await orderedNotes(section);
 const isConcepts = section === 'concepts';
 const indexLabel = isConcepts ? '概念' : '探索路径';
 ---
@@ -34,23 +35,26 @@ const indexLabel = isConcepts ? '概念' : '探索路径';
         </a>
         <nav class="view-nav" aria-label="浏览方式">
           <a href={sitePath()} aria-current={isConcepts ? 'true' : undefined}>概念漫游</a>
-          <a href={sitePath('trails/')} aria-current={!isConcepts ? 'true' : undefined}>探索路径</a>
+          <a href={sitePath('trails/')} aria-current={section === 'trails' ? 'true' : undefined}>探索路径</a>
+          <a href={sitePath('capture/')} aria-current={isCapture ? 'true' : undefined}>记一条</a>
         </nav>
       </div>
     </header>
-    <div class="garden-shell">
-      <nav class="index-panel" aria-label={indexLabel}>
-        <h2 class="eyebrow">{indexLabel}</h2>
-        <ul class="index-list">
-          {notes.map((note) => (
-            <li>
-              <a href={notePath(section, note.id)} aria-current={note.id === id ? 'page' : undefined}>
-                {note.data.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <div class:list={['garden-shell', { 'capture-shell': isCapture }]}>
+      {!isCapture && (
+        <nav class="index-panel" aria-label={indexLabel}>
+          <h2 class="eyebrow">{indexLabel}</h2>
+          <ul class="index-list">
+            {notes.map((note) => (
+              <li>
+                <a href={notePath(section, note.id)} aria-current={note.id === id ? 'page' : undefined}>
+                  {note.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <main id="main" class="reading-panel" tabindex="-1">
         <slot />
       </main>

@@ -31,7 +31,7 @@ const concepts = defineCollection({
 const trails = defineCollection({
   loader: glob({ base: './src/content/trails', pattern: '*.md' }),
   schema: note.extend({
-    concepts: z.array(conceptLink).min(1),
+    concepts: z.array(conceptLink),
   }),
 });
 
