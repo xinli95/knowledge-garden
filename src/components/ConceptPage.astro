@@ -1,0 +1,51 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import GardenLayout from '../layouts/GardenLayout.astro';
+import ConceptLinks from './ConceptLinks.astro';
+import SourceList from './SourceList.astro';
+import { notePath, orderedNotes, resolveConceptLinks } from '../lib/garden';
+
+interface Props {
+  note: CollectionEntry<'concepts'>;
+}
+const { note } = Astro.props;
+const { Content } = await render(note);
+const { title, topic, summary, takeaway, related, sources } = note.data;
+const links = await resolveConceptLinks(related);
+const trails = (await orderedNotes('trails')).filter((trail) =>
+  trail.data.concepts.some(({ concept }) => concept.id === note.id)
+);
+---
+<GardenLayout section="concepts" id={note.id} title={title} description={summary}>
+  <article>
+    <header class="note-heading">
+      <p class="eyebrow">{topic}</p>
+      <h1>{title}</h1>
+      <p class="lead">{summary}</p>
+    </header>
+    <section class="takeaway" aria-label="Takeaway">
+      <h2>这次记住了什么</h2>
+      <p>{takeaway}</p>
+    </section>
+    <div class="prose"><Content /></div>
+    <SourceList sources={sources} />
+  </article>
+  <aside slot="aside" class="context-panel" aria-label="相关内容">
+    <ConceptLinks links={links} />
+    {trails.length > 0 && (
+      <section class="rail-section trail-links" aria-label="相关探索路径">
+        <h2 class="eyebrow">在哪次对话里聊到</h2>
+        <ul class="relationship-list">
+          {trails.map((trail) => (
+            <li>
+              <a href={notePath('trails', trail.id)}>
+                <span class="relationship-title">{trail.data.title}</span>
+                <span class="relationship-reason">{trail.data.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </aside>
+</GardenLayout>

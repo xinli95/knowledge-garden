@@ -1,0 +1,13 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ConceptPage from '../../components/ConceptPage.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('concepts')).map((note) => ({
+    params: { id: note.id },
+    props: { note },
+  }));
+}
+const { note } = Astro.props as { note: CollectionEntry<'concepts'> };
+---
+<ConceptPage note={note} />

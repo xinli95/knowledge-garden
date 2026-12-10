@@ -1,0 +1,13 @@
+---
+interface Props {
+  sources: { label: string; url: string }[];
+}
+
+const { sources } = Astro.props;
+---
+<section class="sources" aria-label="出处">
+  <h2 class="eyebrow">出处</h2>
+  <ul>
+    {sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
+  </ul>
+</section>

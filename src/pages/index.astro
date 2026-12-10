@@ -1,0 +1,8 @@
+---
+import ConceptPage from '../components/ConceptPage.astro';
+import { orderedNotes } from '../lib/garden';
+
+const [firstConcept] = await orderedNotes('concepts');
+if (!firstConcept) throw new Error('请先添加一条概念笔记。');
+---
+<ConceptPage note={firstConcept} />

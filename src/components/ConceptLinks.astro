@@ -1,0 +1,23 @@
+---
+import { notePath } from '../lib/garden';
+
+interface Props {
+  links: { id: string; title: string; reason: string }[];
+}
+const { links } = Astro.props;
+---
+{links.length > 0 && (
+  <section class="rail-section" aria-label="顺着看">
+    <h2 class="eyebrow">顺着看</h2>
+    <ul class="relationship-list">
+      {links.map((link) => (
+        <li>
+          <a href={notePath('concepts', link.id)}>
+            <span class="relationship-title">{link.title}</span>
+            <span class="relationship-reason">{link.reason}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

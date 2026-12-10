@@ -1,0 +1,36 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import GardenLayout from '../../layouts/GardenLayout.astro';
+import ConceptLinks from '../../components/ConceptLinks.astro';
+import SourceList from '../../components/SourceList.astro';
+import { resolveConceptLinks } from '../../lib/garden';
+
+export async function getStaticPaths() {
+  return (await getCollection('trails')).map((note) => ({
+    params: { id: note.id },
+    props: { note },
+  }));
+}
+const { note } = Astro.props as { note: CollectionEntry<'trails'> };
+const { Content } = await render(note);
+const links = await resolveConceptLinks(note.data.concepts);
+const [conversation] = note.data.sources;
+---
+<GardenLayout section="trails" id={note.id} title={note.data.title} description={note.data.summary}>
+  <article>
+    <header class="note-heading">
+      <p class="eyebrow">对话复盘</p>
+      <h1>{note.data.title}</h1>
+      <p class="lead">{note.data.summary}</p>
+    </header>
+    <div class="prose trail-prose"><Content /></div>
+    <SourceList sources={note.data.sources} />
+  </article>
+  <aside slot="aside" class="context-panel" aria-label="相关内容">
+    <ConceptLinks links={links} />
+    <section class="rail-section trail-links">
+      <h2 class="eyebrow">原始记录</h2>
+      <a class="source-shortcut" href={conversation.url}>{conversation.label}</a>
+    </section>
+  </aside>
+</GardenLayout>

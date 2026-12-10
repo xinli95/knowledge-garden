@@ -1,0 +1,24 @@
+---
+import GardenLayout from '../../layouts/GardenLayout.astro';
+import { notePath, orderedNotes } from '../../lib/garden';
+
+const trails = await orderedNotes('trails');
+const description = '沿着触发点、当时的判断和事后证据，回看每次对话的收获。';
+---
+<GardenLayout section="trails" title="探索路径" description={description}>
+  <header class="note-heading">
+    <h1>探索路径</h1>
+    <p class="lead">{description}</p>
+  </header>
+  <ul class="trail-index">
+    {trails.map((trail) => (
+      <li>
+        <a href={notePath('trails', trail.id)}>
+          <h2>{trail.data.title}</h2>
+          <p>{trail.data.summary}</p>
+          <span class="trail-index-detail">{trail.data.concepts.length} 个关联概念</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</GardenLayout>
