@@ -1,6 +1,6 @@
 ---
 import '../styles/garden.css';
-import { notePath, orderedNotes, sitePath, type GardenSection } from '../lib/garden';
+import { conceptTopics, notePath, orderedNotes, sitePath, type GardenSection } from '../lib/garden';
 
 interface Props {
   section: GardenSection;
@@ -10,9 +10,10 @@ interface Props {
 }
 
 const { section, id, title, description } = Astro.props;
-const notes = await orderedNotes(section);
 const isConcepts = section === 'concepts';
-const indexLabel = isConcepts ? '概念' : '探索路径';
+const isDirectory = isConcepts && !id;
+const topics = isConcepts && id ? [...await conceptTopics()] : [];
+const trails = isConcepts ? [] : await orderedNotes('trails');
 ---
 <!doctype html>
 <html lang="zh-Hans">
@@ -38,19 +39,39 @@ const indexLabel = isConcepts ? '概念' : '探索路径';
         </nav>
       </div>
     </header>
-    <div class="garden-shell">
-      <nav class="index-panel" aria-label={indexLabel}>
-        <h2 class="eyebrow">{indexLabel}</h2>
-        <ul class="index-list">
-          {notes.map((note) => (
-            <li>
-              <a href={notePath(section, note.id)} aria-current={note.id === id ? 'page' : undefined}>
-                {note.data.title}
-              </a>
-            </li>
+    <div class:list={['garden-shell', { 'garden-directory': isDirectory }]}>
+      {isConcepts ? (!isDirectory && (
+        <nav class="index-panel topic-index" aria-label="主题与概念">
+          <a class="eyebrow directory-link" href={sitePath()}>所有主题</a>
+          {topics.map(([topic, notes]) => (
+            <details open={notes.some((note) => note.id === id)}>
+              <summary>{topic}</summary>
+              <ul class="index-list">
+                {notes.map((note) => (
+                  <li>
+                    <a href={notePath('concepts', note.id)} aria-current={note.id === id ? 'location' : undefined}>
+                      {note.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
           ))}
-        </ul>
-      </nav>
+        </nav>
+      )) : (
+        <nav class="index-panel" aria-label="探索路径">
+          <h2 class="eyebrow">探索路径</h2>
+          <ul class="index-list">
+            {trails.map((trail) => (
+              <li>
+                <a href={notePath('trails', trail.id)} aria-current={trail.id === id ? 'page' : undefined}>
+                  {trail.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <main id="main" class="reading-panel" tabindex="-1">
         <slot />
       </main>

@@ -1,8 +1,33 @@
 ---
-import ConceptPage from '../components/ConceptPage.astro';
-import { orderedNotes } from '../lib/garden';
+import { getCollection } from 'astro:content';
+import GardenLayout from '../layouts/GardenLayout.astro';
+import { conceptTopics, deepDivePath, notePath } from '../lib/garden';
 
-const [firstConcept] = await orderedNotes('concepts');
-if (!firstConcept) throw new Error('请先添加一条概念笔记。');
+const topics = [...await conceptTopics()];
+const deepIds = new Set((await getCollection('deepDives')).map(({ id }) => id));
+const description = '按主题找概念。用 TL;DR 回想重点，需要时再打开 Deep Dive。';
 ---
-<ConceptPage note={firstConcept} />
+<GardenLayout section="concepts" title="概念漫游" description={description}>
+  <header class="note-heading">
+    <h1>概念漫游</h1>
+    <p class="lead">{description}</p>
+  </header>
+  {topics.map(([topic, notes]) => (
+    <section class="directory-topic" aria-label={topic}>
+      <h2>{topic}</h2>
+      <ul class="directory-notes">
+        {notes.map((note) => (
+          <li>
+            <h3><a href={notePath('concepts', note.id)}>{note.data.title}</a></h3>
+            <p>{note.data.summary}</p>
+            {deepIds.has(note.id) && (
+              <a class="directory-deep" href={deepDivePath(note.id)} aria-label={'Deep Dive · ' + note.data.title}>
+                Deep Dive
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</GardenLayout>

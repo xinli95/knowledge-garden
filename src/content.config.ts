@@ -28,6 +28,11 @@ const concepts = defineCollection({
   }),
 });
 
+const deepDives = defineCollection({
+  loader: glob({ base: './src/content/deep-dives', pattern: '*.md' }),
+  schema: z.object({ sources: z.array(source).min(1) }),
+});
+
 const trails = defineCollection({
   loader: glob({ base: './src/content/trails', pattern: '*.md' }),
   schema: note.extend({
@@ -35,4 +40,4 @@ const trails = defineCollection({
   }),
 });
 
-export const collections = { concepts, trails };
+export const collections = { concepts, deepDives, trails };

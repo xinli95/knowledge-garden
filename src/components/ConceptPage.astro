@@ -1,34 +1,44 @@
 ---
-import { render, type CollectionEntry } from 'astro:content';
+import { getEntry, render, type CollectionEntry } from 'astro:content';
 import GardenLayout from '../layouts/GardenLayout.astro';
 import ConceptLinks from './ConceptLinks.astro';
 import SourceList from './SourceList.astro';
-import { notePath, orderedNotes, resolveConceptLinks } from '../lib/garden';
+import { deepDivePath, notePath, orderedNotes, resolveConceptLinks } from '../lib/garden';
 
 interface Props {
   note: CollectionEntry<'concepts'>;
+  deep?: CollectionEntry<'deepDives'>;
 }
-const { note } = Astro.props;
-const { Content } = await render(note);
+const { note, deep } = Astro.props;
+const hasDeep = Boolean(deep ?? await getEntry('deepDives', note.id));
+const { Content } = deep ? await render(deep) : await render(note);
 const { title, topic, summary, takeaway, related, sources } = note.data;
 const links = await resolveConceptLinks(related);
 const trails = (await orderedNotes('trails')).filter((trail) =>
   trail.data.concepts.some(({ concept }) => concept.id === note.id)
 );
 ---
-<GardenLayout section="concepts" id={note.id} title={title} description={summary}>
+<GardenLayout section="concepts" id={note.id} title={deep ? `${title} · Deep Dive` : title} description={summary}>
   <article>
     <header class="note-heading">
       <p class="eyebrow">{topic}</p>
       <h1>{title}</h1>
       <p class="lead">{summary}</p>
     </header>
-    <section class="takeaway" aria-label="Takeaway">
-      <h2>这次记住了什么</h2>
-      <p>{takeaway}</p>
-    </section>
-    <div class="prose"><Content /></div>
-    <SourceList sources={sources} />
+    {hasDeep && (
+      <nav class="view-nav reading-modes" aria-label="阅读版本">
+        <a href={notePath('concepts', note.id)} aria-current={!deep ? 'page' : undefined}>TL;DR</a>
+        <a href={deepDivePath(note.id)} aria-current={deep ? 'page' : undefined}>Deep Dive</a>
+      </nav>
+    )}
+    {!deep && (
+      <section class="takeaway" aria-label="Takeaway">
+        <h2>这次记住了什么</h2>
+        <p>{takeaway}</p>
+      </section>
+    )}
+    <div class:list={['prose', { 'deep-prose': deep }]}><Content /></div>
+    <SourceList sources={deep?.data.sources ?? sources} />
   </article>
   <aside slot="aside" class="context-panel" aria-label="相关内容">
     <ConceptLinks links={links} />

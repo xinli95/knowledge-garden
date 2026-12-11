@@ -1,0 +1,18 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ConceptPage from '../../../components/ConceptPage.astro';
+
+export async function getStaticPaths() {
+  const notes = new Map((await getCollection('concepts')).map((note) => [note.id, note]));
+  return (await getCollection('deepDives')).map((deep) => {
+    const note = notes.get(deep.id);
+    if (!note) throw new Error('Deep Dive 缺少同名概念笔记 · ' + deep.id);
+    return { params: { id: note.id }, props: { note, deep } };
+  });
+}
+const { note, deep } = Astro.props as {
+  note: CollectionEntry<'concepts'>;
+  deep: CollectionEntry<'deepDives'>;
+};
+---
+<ConceptPage note={note} deep={deep} />
