@@ -1,5 +1,5 @@
 ---
-import { getEntry, render, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import GardenLayout from '../layouts/GardenLayout.astro';
 import ConceptLinks from './ConceptLinks.astro';
 import SourceList from './SourceList.astro';
@@ -10,7 +10,7 @@ interface Props {
   deep?: CollectionEntry<'deepDives'>;
 }
 const { note, deep } = Astro.props;
-const hasDeep = Boolean(deep ?? await getEntry('deepDives', note.id));
+const hasDeep = Boolean(deep) || (await getCollection('deepDives', ({ id }) => id === note.id)).length > 0;
 const { Content } = deep ? await render(deep) : await render(note);
 const { title, topic, summary, takeaway, related, sources } = note.data;
 const links = await resolveConceptLinks(related);
