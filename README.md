@@ -35,16 +35,6 @@ GitHub Pages 的普通发布是公开网页。将想公开的笔记放进这个�
 
 ## 每次聊天后怎么更新
 
-### 通过「记一条」整理对话
-
-在本机准备 Codex CLI、GitHub CLI 和 curl。用 `codex login status` 与 `gh auth status` 检查登录。在这个 Git 仓库的目录运行 `npm ci`，再运行 `npm run capture` 启动助手。
-
-从网站的「记一条」粘贴仍可读取的 ChatGPT 分享链接，进入本机编辑器。也可以直接打开 `http://127.0.0.1:4322/capture/`。生成后可以编辑标题、正文和文件名，也可以取消不需要的关联概念。页面下方会显示将要提交的 Markdown。
-
-勾选审核确认，再点「确认并提交到 GitHub」，才会向本地 `origin` 对应仓库的 `main` 添加 `src/content/trails/` 下的新文件。已存在的文件名需要手动更换。提交后 Pages 会自动发布，提交链接可以用来回查。下次在本地维护内容前，可以用 `git pull --ff-only` 把新笔记同步回来。
-
-### 直接编辑 Markdown
-
 - 概念页放在 `src/content/concepts/`。主题已经存在时直接更新原文件，保持原有链接。用 `related` 写相关概念的文件名（省略 `.md`）和关联理由。
 - 探索路径放在 `src/content/trails/`。用 `concepts` 连接这次聊到的概念，概念页会自动列出提到它的探索路径。探索路径的第一条来源会显示为「原始记录」。
 - 用 `order` 调整列表顺序。第一条概念也用作首页。需要换域名时，保留 Markdown 文件名和路径结构即可沿用站内路径。
