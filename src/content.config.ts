@@ -23,6 +23,7 @@ const concepts = defineCollection({
   loader: glob({ base: './src/content/concepts', pattern: '*.md' }),
   schema: note.extend({
     topic: z.string().min(1),
+    takeawayTitle: z.string().min(1).optional(),
     takeaway: z.string().min(1),
     related: z.array(conceptLink).default([]),
   }),

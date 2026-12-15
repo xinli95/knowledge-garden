@@ -11,7 +11,8 @@ interface Props {
 }
 const { note, deep } = Astro.props;
 const hasDeep = Boolean(deep) || (await getCollection('deepDives', ({ id }) => id === note.id)).length > 0;
-const { Content } = deep ? await render(deep) : await render(note);
+const { Content, headings } = deep ? await render(deep) : await render(note);
+const sections = headings.filter(({ depth }) => depth === 2);
 const { title, topic, summary, takeaway, related, sources } = note.data;
 const links = await resolveConceptLinks(related);
 const trails = (await orderedNotes('trails')).filter((trail) =>
@@ -33,9 +34,17 @@ const trails = (await orderedNotes('trails')).filter((trail) =>
     )}
     {!deep && (
       <section class="takeaway" aria-label="Takeaway">
-        <h2>这次记住了什么</h2>
+        <h2>{note.data.takeawayTitle ?? '这次记住了什么'}</h2>
         <p>{takeaway}</p>
       </section>
+    )}
+    {deep && sections.length >= 5 && (
+      <nav class="article-index" aria-label="本文目录">
+        <h2 class="eyebrow">本文目录</h2>
+        <ol>
+          {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+        </ol>
+      </nav>
     )}
     <div class:list={['prose', { 'deep-prose': deep }]}><Content /></div>
     <SourceList sources={deep?.data.sources ?? sources} />

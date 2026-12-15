@@ -316,7 +316,11 @@ a:hover { text-decoration-thickness: 2px; }
 .topic-index .index-list { margin-top: 0.3rem; }
 .reading-modes { width: fit-content; margin-top: 1.1rem; }
 
-.deep-prose h2 { margin-top: 1.8rem; }
+.article-index { margin-top: 1.4rem; font-size: 0.94rem; }
+.article-index ol { margin-top: 0.35rem; padding-inline-start: 1.4rem; }
+.article-index li + li { margin-top: 0.25rem; }
+.article-index li::marker { color: var(--quiet); }
+.deep-prose h2 { margin-top: 1.8rem; scroll-margin-top: 1.2rem; }
 .deep-prose table {
   width: 100%;
   margin-top: 0.85rem;
