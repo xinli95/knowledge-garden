@@ -10,6 +10,8 @@ sources:
   - label: SWE-bench Verified · 评测说明
     url: https://openai.com/index/introducing-swe-bench-verified/
 related:
+  - concept: multi-harness-rl
+    reason: 同一模型换一套工具，成绩为何相差近一倍？轮换训练能改变什么？
   - concept: scaling-curve
     reason: 训练经验增加之后，性能是否还在增长？
   - concept: forecast-calibration
